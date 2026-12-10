@@ -18,6 +18,15 @@ plugins {
 apply plugin: 'com.gradleup.shadow'
 apply plugin: 'eclipse'
 
+// FG6 резолвит инструменты трансформов (accesstransformers, MCP-маппинги)
+// через конфигурации mavenDownloader на любом проекте сборки.
+allprojects {
+  repositories {
+    maven { url "https://maven.minecraftforge.net" }
+    mavenCentral()
+  }
+}
+
 eclipse {
     project {
         name = "Dynmap"

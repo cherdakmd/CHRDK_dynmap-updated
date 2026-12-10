@@ -123,7 +123,7 @@ jobs:
             PAUSE=$((PAUSE * 2))
           done
           echo "== target/ после попыток ==" | tee -a /tmp/forge.log
-          ls -la ../target 2>&1 | tee -a /tmp/forge.log
+          ls -la target 2>&1 | tee -a /tmp/forge.log
           exit 1
 
       - name: JDK 8 — Forge 1.12.2 (oldbuilds)
@@ -157,14 +157,15 @@ jobs:
             done
             echo "### target/"
             echo '```'
-            ls -la target 2>/dev/null || ls -la ../target 2>/dev/null || true
+            ls -la target 2>/dev/null || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          ls target > /tmp/target-ls.txt 2>/dev/null || ls ../target > /tmp/target-ls.txt 2>/dev/null || true
-          for f in /tmp/main-build.log /tmp/forge.log /tmp/forge-legacy.log /tmp/target-ls.txt; do
+          ls target > /tmp/target-ls.txt 2>/dev/null || true
+          grep -F -e "Error getting artifact" -e "mavenDownloader" -e "MissingValueException" -e "IllegalStateException" -e "Could not download" -e "Could not GET" -e "BUILD FAILED in" -e "== попытка" /tmp/forge.log > /tmp/forge-grep.txt 2>/dev/null || true
+          for f in /tmp/forge-grep.txt /tmp/main-build.log /tmp/forge.log /tmp/forge-legacy.log /tmp/target-ls.txt; do
             [ -s "$f" ] || continue
             NAME="build-diag: $(basename "$f")"
-            tail -n 250 "$f" | jq -Rs --arg name "$NAME" --arg sha "$GITHUB_SHA" \
+            tail -c 60000 "$f" | jq -Rs --arg name "$NAME" --arg sha "$GITHUB_SHA" \
               '{name: $name, head_sha: $sha, status: "completed", conclusion: "failure", output: {title: $name, summary: .}}' \
               > /tmp/checkrun.json
             gh api "repos/$GITHUB_REPOSITORY/check-runs" --input /tmp/checkrun.json > /dev/null 2>&1 || true
