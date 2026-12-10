@@ -1,6 +1,9 @@
 # Релиз CHRDK Dynmap: сборка всех платформ и публикация GitHub Release.
-# Порядок запуска — docs/RELEASE.md. Суффиксы dry_run/prerelease позволяют
-# сначала собрать и проверить комплект, а потом опубликовать.
+# Порядок запуска — docs/RELEASE.md. Основной путь — публикация тега
+# chrdk-dynmap-<версия>: воркфлоу сверяет версию с gradle.properties, собирает
+# комплект и создаёт релиз; кандидаты с суффиксом -rc.N публикуются как
+# prerelease. workflow_dispatch с dry_run позволяет собрать и проверить
+# комплект без публикации.
 name: Release
 
 on:
@@ -18,12 +21,12 @@ on:
         description: 'Только собрать и проверить комплект, ничего не публиковать'
         type: boolean
         default: false
+  push:
+    tags:
+      - 'chrdk-dynmap-*'
 
 permissions:
   contents: write
-
-env:
-  VERSION: ${{ inputs.version }}
 
 jobs:
   release:
@@ -31,13 +34,35 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Сверить версию с gradle.properties
+      - name: Определить и сверить версию
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
         run: |
           PV=$(sed -n 's/^plugin_version=//p' gradle.properties)
-          if [ "$PV" != "$VERSION" ]; then
-            echo "::error::plugin_version=$PV не совпадает с заявленной версией $VERSION"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            VERSION="$INPUT_VERSION"
+            DRY_RUN="$INPUT_DRY_RUN"
+            PRERELEASE="$INPUT_PRERELEASE"
+          else
+            # Публикация по тегу chrdk-dynmap-<версия>
+            VERSION="${GITHUB_REF_NAME#chrdk-dynmap-}"
+            DRY_RUN="false"
+            case "$VERSION" in
+              *-rc.*) PRERELEASE="true" ;;
+              *) PRERELEASE="false" ;;
+            esac
+          fi
+          if [ "$VERSION" != "$PV" ]; then
+            echo "::error::plugin_version=$PV не совпадает с версией $VERSION"
             exit 1
           fi
+          {
+            echo "VERSION=$VERSION"
+            echo "DRY_RUN=$DRY_RUN"
+            echo "PRERELEASE=$PRERELEASE"
+          } >> "$GITHUB_ENV"
 
       - name: JDK 25 — Spigot/Paper/Purpur, хелперы, Fabric
         uses: actions/setup-java@v4
@@ -92,20 +117,22 @@ jobs:
           cat SHA256SUMS.txt
 
       - name: Опубликовать GitHub Release
-        if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "dry-run: комплект собран и проверен, публикация пропущена"
+            exit 0
+          fi
           FILES=$(find target -name 'chrdk-dynmap-*' | sort)
           TAG="chrdk-dynmap-$VERSION"
           FLAGS=""
-          if [ "${{ inputs.prerelease }}" = "true" ]; then FLAGS="--prerelease"; fi
+          if [ "$PRERELEASE" = "true" ]; then FLAGS="--prerelease"; fi
           if gh release view "$TAG" > /dev/null 2>&1; then
             # Релиз уже создан (например, исходный предрелиз) — приложить артефакты
             gh release upload "$TAG" $FILES SHA256SUMS.txt --clobber
           else
             gh release create "$TAG" $FILES SHA256SUMS.txt \
-              --target "$GITHUB_SHA" \
               --title "CHRDK Dynmap $VERSION" \
               --notes-file "docs/releases/$VERSION.md" \
               $FLAGS

@@ -40,14 +40,18 @@ cd oldbuilds && ./gradlew build     # Forge 1.12.2 (JDK 8)
 Основной путь — релизный воркфлоу `Release` (`.github/workflows/release.yml`):
 он сверяет версию с `gradle.properties`, собирает все платформы, проверяет
 `plugin.yml` внутри JAR, считает SHA-256 и создаёт GitHub Release с JAR и
-суммами (или прикладывает их к уже существующему релизу):
+суммами (или прикладывает их к уже существующему релизу). Выпуск запускается
+публикацией тега `chrdk-dynmap-<версия>`; кандидаты с суффиксом `-rc.N`
+публикуются как prerelease, стабильные — как обычный релиз:
 
 ```bash
-# сначала dry-run: собрать и проверить комплект без публикации
-gh workflow run release.yml --ref v3.0 -f version=3.9.0-chrdk -f dry_run=true
+git tag chrdk-dynmap-<версия> && git push origin chrdk-dynmap-<версия>
+```
 
-# затем выпуск (кандидат — с prerelease, стабильный — без него)
-gh workflow run release.yml --ref v3.0 -f version=3.9.0-chrdk -f prerelease=false
+Проверочный прогон без публикации (workflow_dispatch, dry-run):
+
+```bash
+gh workflow run release.yml --ref v3.0 -f version=<версия> -f dry_run=true
 ```
 
 Вручную (если Actions недоступны): создать тег `chrdk-dynmap-<версия>` и
