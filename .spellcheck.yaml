@@ -21,5 +21,9 @@ matrix:
         - 'code'
         - 'pre'
   sources:
-  - '**/*.md'
+  # Английские документы; русские (README.md, docs/**) английскому словарю
+  # не проверяются — см. оформление в стиле CHRDK_F_REGISTER.
+  - 'CONTRIBUTING.md'
+  - 'CLAUDE.md'
+  - '.github/ISSUE_TEMPLATE/*.md'
   default_encoding: utf-8

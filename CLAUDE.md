@@ -9,8 +9,8 @@ Dynmap is a dynamic web mapping plugin/mod for Minecraft servers. It's a multi-p
 ## Build Commands
 
 ```bash
-# Build all platforms (requires JDK 21 as default)
-./gradlew setup build
+# Build all platforms (requires JDK 25 as default — paper-helper-26x/fabric-26.x compile for Java 25)
+./gradlew build
 
 # Build outputs go to /target directory
 
@@ -20,13 +20,16 @@ Dynmap is a dynamic web mapping plugin/mod for Minecraft servers. It's a multi-p
 # Run unit tests (DynmapCore only — JUnit 4)
 ./gradlew :DynmapCore:test
 
+# Forge 1.14.4-1.21.11 (ForgeGradle 6.x: Gradle 8 only, root wrapper is Gradle 9)
+gradle build
+
 # Forge 1.12.2 (requires JDK 8 - set JAVA_HOME accordingly)
-cd oldgradle
-./gradlew setup build
+cd oldbuilds
+./gradlew build
 ```
 
 **JDK Requirements:**
-- Default: JDK 21
+- Default: JDK 25
 - Forge 1.12.2 (oldgradle): JDK 8 strictly required
 - Runtime targets: JDK 8 (1.16-), JDK 16 (1.17.x), JDK 17 (1.18-1.20.4), JDK 21 (1.20.5+)
 
