@@ -4,6 +4,10 @@
 # комплект и создаёт релиз; кандидаты с суффиксом -rc.N публикуются как
 # prerelease. workflow_dispatch с dry_run позволяет собрать и проверить
 # комплект без публикации.
+#
+# Обязательный комплект — Spigot/Paper/Purpur и Fabric. Шаги Forge
+# дополняющие: при их отказе диагностика пишется в сводку прогона и check-run,
+# а релиз публикуется собранными артефактами (см. docs/RELEASE.md).
 name: Release
 
 on:
@@ -27,6 +31,7 @@ on:
 
 permissions:
   contents: write
+  checks: write
 
 jobs:
   release:
@@ -84,12 +89,16 @@ jobs:
           gradle-version: '8.14'
 
       - name: Сборка Forge
+        id: forge_gradle8
+        continue-on-error: true
         run: |
+          set -o pipefail
           gradle \
             :forge-1.14.4:build :forge-1.15.2:build :forge-1.16.5:build \
             :forge-1.17.1:build :forge-1.18.2:build :forge-1.19.3:build \
             :forge-1.20.6:build :forge-1.21.6:build :forge-1.21.10:build \
-            :forge-1.21.11:build
+            :forge-1.21.11:build \
+            2>&1 | tee /tmp/forge.log
 
       - name: JDK 8 — Forge 1.12.2 (oldbuilds)
         uses: actions/setup-java@v4
@@ -98,8 +107,36 @@ jobs:
           java-version: '8'
 
       - name: Сборка Forge 1.12.2
+        id: forge_legacy
+        continue-on-error: true
         working-directory: oldbuilds
-        run: ./gradlew build
+        run: |
+          set -o pipefail
+          ./gradlew build 2>&1 | tee /tmp/forge-legacy.log
+
+      - name: Диагностика отказа Forge
+        if: always() && (steps.forge_gradle8.outcome == 'failure' || steps.forge_legacy.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "## Сборка Forge: диагностика"
+            for f in /tmp/forge.log /tmp/forge-legacy.log; do
+              if [ -f "$f" ]; then
+                echo "### $f (последние 80 строк)"
+                echo '```'
+                tail -n 80 "$f"
+                echo '```'
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+          for f in /tmp/forge.log /tmp/forge-legacy.log; do
+            [ -f "$f" ] || continue
+            SUMMARY=$(tail -n 60 "$f" | sed 's/"/\\"/g' | awk '{printf "%s\\n", $0}')
+            printf '{"name":"forge-build-diag","head_sha":"%s","status":"completed","conclusion":"failure","output":{"title":"Сборка Forge","summary":"%s"}}' \
+              "$GITHUB_SHA" "$SUMMARY" > /tmp/checkrun.json
+            gh api "repos/$GITHUB_REPOSITORY/check-runs" --input /tmp/checkrun.json > /dev/null 2>&1 || true
+          done
 
       - name: Проверить артефакты и собрать контрольные суммы
         run: |
@@ -107,6 +144,11 @@ jobs:
           SPIGOT="target/chrdk-dynmap-$VERSION-spigot.jar"
           if [ ! -f "$SPIGOT" ]; then
             echo "::error::нет ожидаемого артефакта $SPIGOT"
+            exit 1
+          fi
+          FABRIC_N=$(find target -name 'chrdk-dynmap-*-fabric-*.jar' | wc -l)
+          if [ "$FABRIC_N" -lt 12 ]; then
+            echo "::error::собрано $FABRIC_N fabric-артефактов из 12"
             exit 1
           fi
           unzip -p "$SPIGOT" plugin.yml > /tmp/plugin.yml
