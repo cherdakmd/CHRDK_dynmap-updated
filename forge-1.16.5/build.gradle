@@ -56,7 +56,7 @@ shadowJar {
         exclude("META-INF/maven/**")
         exclude("META-INF/services/**")
     }
-    archiveBaseName = "Dynmap"
+    archiveBaseName = project.archives_base_name
     archiveClassifier = "forge-1.16.5"
     destinationDirectory = file '../target'
 }

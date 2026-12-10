@@ -2,7 +2,7 @@ plugins {
 	id 'net.fabricmc.fabric-loom' version '1.17-SNAPSHOT'
 }
 
-base { archivesName = "Dynmap" }
+base { archivesName = project.archives_base_name }
 version = parent.version
 group = parent.group
 

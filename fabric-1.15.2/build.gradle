@@ -2,7 +2,7 @@ plugins {
 	id 'fabric-loom' version '1.15.5'
 }
 
-base { archivesName = "Dynmap" }
+base { archivesName = project.archives_base_name }
 version = parent.version
 group = parent.group
 
