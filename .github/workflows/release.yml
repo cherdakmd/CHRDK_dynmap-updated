@@ -100,7 +100,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.14'
+          # Gradle 8.6: версия из эпохи FG 6.0.x — MCPRuntime использует
+          # внутренние API Gradle (toolchain), ломающиеся на более новых версиях.
+          gradle-version: '8.6'
 
       - name: Сборка Forge
         id: forge_gradle8
