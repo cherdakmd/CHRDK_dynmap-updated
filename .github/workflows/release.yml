@@ -100,7 +100,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.14'
+          # Gradle 8.6: версия из эпохи FG 6.0.x — MCPRuntime использует
+          # внутренние API Gradle (toolchain), ломающиеся на более новых версиях.
+          gradle-version: '8.6'
 
       - name: Сборка Forge
         id: forge_gradle8
@@ -109,16 +111,19 @@ jobs:
           set -o pipefail
           PAUSE=30
           for attempt in 1 2 3; do
-            echo "== попытка $attempt ==" | tee -a /tmp/forge.log
+            A=/tmp/forge-attempt-$attempt.log
+            echo "== попытка $attempt ==" | tee "$A"
             if gradle \
               :forge-1.14.4:build :forge-1.15.2:build :forge-1.16.5:build \
               :forge-1.17.1:build :forge-1.18.2:build :forge-1.19.3:build \
               :forge-1.20.6:build :forge-1.21.6:build :forge-1.21.10:build \
               :forge-1.21.11:build --stacktrace \
-              2>&1 | tee -a /tmp/forge.log; then
+              2>&1 | tee -a "$A"; then
+              cat "$A" >> /tmp/forge.log
               exit 0
             fi
-            echo "== попытка $attempt не удалась, пауза ${PAUSE}с ==" | tee -a /tmp/forge.log
+            echo "== попытка $attempt не удалась, пауза ${PAUSE}с ==" | tee -a "$A"
+            cat "$A" >> /tmp/forge.log
             sleep $PAUSE
             PAUSE=$((PAUSE * 2))
           done
@@ -162,7 +167,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           ls target > /tmp/target-ls.txt 2>/dev/null || true
           grep -F -e "Error getting artifact" -e "mavenDownloader" -e "MissingValueException" -e "IllegalStateException" -e "Could not download" -e "Could not GET" -e "BUILD FAILED in" -e "== попытка" /tmp/forge.log > /tmp/forge-grep.txt 2>/dev/null || true
-          for f in /tmp/forge-grep.txt /tmp/main-build.log /tmp/forge.log /tmp/forge-legacy.log /tmp/target-ls.txt; do
+          for f in /tmp/forge-grep.txt /tmp/forge-attempt-1.log /tmp/forge-attempt-2.log /tmp/forge-attempt-3.log /tmp/main-build.log /tmp/forge.log /tmp/forge-legacy.log /tmp/target-ls.txt; do
             [ -s "$f" ] || continue
             NAME="build-diag: $(basename "$f")"
             tail -c 60000 "$f" | jq -Rs --arg name "$NAME" --arg sha "$GITHUB_SHA" \
