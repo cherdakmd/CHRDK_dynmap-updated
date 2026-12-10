@@ -16,6 +16,22 @@
 > [webbukkit/dynmap](https://github.com/webbukkit/dynmap): этот репозиторий
 > держит порт поверх ветки `v3.0`, а не заменяет апстрим.
 
+## Скачать
+
+Готовые JAR всех платформ — в
+[релизе `chrdk-dynmap-3.9.0-chrdk`](https://github.com/cherdakmd/CHRDK_dynmap-updated/releases/tag/chrdk-dynmap-3.9.0-chrdk),
+контрольные суммы — в [`SHA256SUMS.txt`](https://github.com/cherdakmd/CHRDK_dynmap-updated/releases/download/chrdk-dynmap-3.9.0-chrdk/SHA256SUMS.txt).
+
+| Платформа | Артефакт | Куда ставить |
+|---|---|---|
+| Spigot / Paper / Purpur 26.x | [`chrdk-dynmap-3.9.0-chrdk-spigot.jar`](https://github.com/cherdakmd/CHRDK_dynmap-updated/releases/download/chrdk-dynmap-3.9.0-chrdk/chrdk-dynmap-3.9.0-chrdk-spigot.jar) | `plugins/` |
+| Fabric 1.14.4–26.3 (12 сборок) | `chrdk-dynmap-3.9.0-chrdk-fabric-<версия>.jar` | `mods/` |
+| Forge 1.12.2 и 1.14.4–1.21.11 (11 сборок) | `chrdk-dynmap-3.9.0-chrdk-forge-<версия>.jar` | `mods/` |
+
+Установка: положить JAR в `plugins/` (или `mods/` для Forge/Fabric),
+перезапустить сервер, открыть карту по адресу `http://<адрес сервера>:8123`.
+Подробности — в [вики](https://cherdakmd.github.io/CHRDK_F_REGISTER/).
+
 ## CHRDK Dynmap 3.9.0-chrdk — сверка с апстримом и оформление CHRDK
 
 Первая сборка линии CHRDK. Порт сверен с апстримом `webbukkit/dynmap` (ветка
