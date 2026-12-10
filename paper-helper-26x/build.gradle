@@ -1,5 +1,9 @@
-apply plugin: 'java'
-apply plugin: 'io.papermc.paperweight.userdev'
+plugins {
+    id 'java'
+    // Объявлен здесь, а не в корне: paperweight 2.x рассчитан на Gradle 9
+    // и не резолвится в контексте Forge (Gradle 8).
+    id 'io.papermc.paperweight.userdev' version '2.0.0-beta.21'
+}
 
 configurations {
     paperHelper
