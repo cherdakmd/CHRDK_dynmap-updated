@@ -1,4 +1,4 @@
-description = 'dynmap'
+description = 'chrdk-dynmap'
 
 eclipse {
     project {
@@ -178,7 +178,7 @@ shadowJar {
     }
     relocate('org.bstats', 'org.dynmap.bstats')
     destinationDirectory = file '../target'
-    archiveBaseName = "Dynmap"
+    archiveBaseName = project.archives_base_name
     archiveClassifier = 'spigot'
 }
 shadowJar.doLast {

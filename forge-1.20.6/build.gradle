@@ -65,7 +65,7 @@ shadowJar {
     }
 	relocate('org.apache.commons.codec', 'org.dynmap.forge_1_20_6.commons.codec')
     
-    archiveBaseName = "Dynmap"
+    archiveBaseName = project.archives_base_name
     archiveClassifier = "forge-1.20.6"
     destinationDirectory = file '../target'
 }

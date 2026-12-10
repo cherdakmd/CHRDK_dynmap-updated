@@ -2,16 +2,17 @@
   "schemaVersion": 1,
   "id": "dynmap",
   "version": "${version}",
-  "name": "Dynmap",
-  "description": "Dynamic, Google-maps style rendered maps for your Minecraft server",
+  "name": "CHRDK Dynmap",
+  "description": "CHRDK Dynmap — веб-карта для Minecraft-серверов: динамические карты мира в браузере (порт под Purpur 26.x)",
   "authors": [
     "mikeprimm",
     "LolHens",
-    "i509VCB"
+    "i509VCB",
+    "cherdakmd"
   ],
   "contact": {
-    "homepage": "https://github.com/webbukkit/dynmap",
-    "sources": "https://github.com/webbukkit/dynmap"
+    "homepage": "https://github.com/cherdakmd/CHRDK_dynmap-updated",
+    "sources": "https://github.com/cherdakmd/CHRDK_dynmap-updated"
   },
   "license": "Apache-2.0",
   "icon": "assets/dynmap/icon.png",

@@ -54,7 +54,7 @@ shadowJar {
     dependencies {
         include(dependency(':DynmapCore'))
     }
-    archiveBaseName = "Dynmap"
+    archiveBaseName = project.archives_base_name
     archiveClassifier = "forge-1.14.4"
     destinationDirectory = file '../target'
 }

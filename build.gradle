@@ -28,8 +28,8 @@ allprojects  {
 
   apply plugin: 'java'
   
-  group = 'us.dynmap'
-  version = '3.9-SNAPSHOT'
+  group = project.maven_group
+  version = project.plugin_version
 
 }
 

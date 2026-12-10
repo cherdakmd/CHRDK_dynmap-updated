@@ -111,7 +111,7 @@ shadowJar {
 	relocate('javax.servlet', 'org.dynmap.javax.servlet' )
 	relocate('org.postgresql', 'org.dynmap.org.postgresql')
 	relocate('io.github.linktosriram.s3lite', 'org.dynmap.s3lite')    
-    archiveName = "Dynmap-${parent.version}-forge-1.12.2.jar"
+    archiveName = "chrdk-dynmap-${parent.version}-forge-1.12.2.jar"
     destinationDir = file '../target'
     manifest {
         attributes 'FMLAT': 'dynmap_at.cfg'

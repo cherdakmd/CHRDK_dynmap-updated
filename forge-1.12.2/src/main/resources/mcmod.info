@@ -1,14 +1,15 @@
 [
 {
   "modid": "Dynmap",
-  "name": "Dynmap",
-  "description": "Dynamic, Google Maps style web maps for Minecraft Servers",
+  "name": "CHRDK Dynmap",
+  "description": "CHRDK Dynmap — веб-карта для Minecraft-серверов: динамические карты мира в браузере (порт под Forge 1.12.2)",
   "version": "${version}",
   "mcversion": "${mcversion}",
-  "url": "https://www.reddit.com/r/Dynmap/",
+  "url": "https://github.com/cherdakmd/CHRDK_dynmap-updated",
   "updateUrl": "",
   "authors": [
-    "mikeprimm"
+    "mikeprimm",
+    "cherdakmd"
   ],
   "credits": "Authored by mikeprimm",
   "logoFile": "",
