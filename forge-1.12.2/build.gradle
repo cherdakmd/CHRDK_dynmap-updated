@@ -120,7 +120,8 @@ shadowJar {
 
 shadowJar.doLast {
     task ->
-        ant.checksum file: task.archiveFile.get().asFile
+        // Shadow 2.0.4/Gradle 4: свойство archivePath (File), archiveFile появилось позже
+        ant.checksum file: task.archivePath
 }
 
 

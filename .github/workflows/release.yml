@@ -122,6 +122,8 @@ jobs:
             sleep $PAUSE
             PAUSE=$((PAUSE * 2))
           done
+          echo "== target/ после попыток ==" | tee -a /tmp/forge.log
+          ls -la ../target 2>&1 | tee -a /tmp/forge.log
           exit 1
 
       - name: JDK 8 — Forge 1.12.2 (oldbuilds)
@@ -153,13 +155,18 @@ jobs:
                 echo '```'
               fi
             done
+            echo "### target/"
+            echo '```'
+            ls -la target 2>/dev/null || ls -la ../target 2>/dev/null || true
+            echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          for f in /tmp/main-build.log /tmp/forge.log /tmp/forge-legacy.log; do
+          ls target > /tmp/target-ls.txt 2>/dev/null || ls ../target > /tmp/target-ls.txt 2>/dev/null || true
+          for f in /tmp/main-build.log /tmp/forge.log /tmp/forge-legacy.log /tmp/target-ls.txt; do
             [ -s "$f" ] || continue
             NAME="build-diag: $(basename "$f")"
-            SUMMARY=$(tail -n 60 "$f" | sed 's/"/\\"/g' | awk '{printf "%s\\n", $0}')
-            printf '{"name":"%s","head_sha":"%s","status":"completed","conclusion":"failure","output":{"title":"%s","summary":"%s"}}' \
-              "$NAME" "$GITHUB_SHA" "$NAME" "$SUMMARY" > /tmp/checkrun.json
+            tail -n 60 "$f" | jq -Rs --arg name "$NAME" --arg sha "$GITHUB_SHA" \
+              '{name: $name, head_sha: $sha, status: "completed", conclusion: "failure", output: {title: $name, summary: .}}' \
+              > /tmp/checkrun.json
             gh api "repos/$GITHUB_REPOSITORY/check-runs" --input /tmp/checkrun.json > /dev/null 2>&1 || true
           done
 
