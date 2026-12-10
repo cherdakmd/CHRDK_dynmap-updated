@@ -92,11 +92,17 @@ jobs:
           done
           exit 1
 
-      - name: JDK 21 + Gradle 8 — Forge 1.14.4–1.21.11
+      - name: JDK 8/11/17/21 + Gradle 8 — Forge 1.14.4–1.21.11
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          # FG6 запускает MCP-шаги в тулчейне, соответствующем версии MC
+          # (8/11/17/21) — без них падает «No locally installed toolchains match».
+          java-version: |
+            8
+            11
+            17
+            21
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -114,6 +120,7 @@ jobs:
             A=/tmp/forge-attempt-$attempt.log
             echo "== попытка $attempt ==" | tee "$A"
             if gradle \
+              -Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_11_X64,JAVA_HOME_17_X64,JAVA_HOME_21_X64 \
               :forge-1.14.4:build :forge-1.15.2:build :forge-1.16.5:build \
               :forge-1.17.1:build :forge-1.18.2:build :forge-1.19.3:build \
               :forge-1.20.6:build :forge-1.21.6:build :forge-1.21.10:build \
