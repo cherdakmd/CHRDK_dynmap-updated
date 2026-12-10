@@ -150,12 +150,12 @@ jobs:
             done
           } >> "$GITHUB_STEP_SUMMARY"
           for f in /tmp/main-build.log /tmp/forge.log /tmp/forge-legacy.log; do
-            [ -f "$f" ] || continue
+            [ -s "$f" ] || continue
+            NAME="build-diag: $(basename "$f")"
             SUMMARY=$(tail -n 60 "$f" | sed 's/"/\\"/g' | awk '{printf "%s\\n", $0}')
-            printf '{"name":"build-diag","head_sha":"%s","status":"completed","conclusion":"failure","output":{"title":"Диагностика сборки","summary":"%s"}}' \
-              "$GITHUB_SHA" "$SUMMARY" > /tmp/checkrun.json
+            printf '{"name":"%s","head_sha":"%s","status":"completed","conclusion":"failure","output":{"title":"%s","summary":"%s"}}' \
+              "$NAME" "$GITHUB_SHA" "$NAME" "$SUMMARY" > /tmp/checkrun.json
             gh api "repos/$GITHUB_REPOSITORY/check-runs" --input /tmp/checkrun.json > /dev/null 2>&1 || true
-            break
           done
 
       - name: Проверить артефакты и собрать контрольные суммы

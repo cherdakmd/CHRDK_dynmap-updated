@@ -4,14 +4,6 @@ pluginManagement {
     gradlePluginPortal()
     maven { url "https://papermc.io/repo/repository/maven-public/" }
   }
-  resolutionStrategy {
-    eachPlugin {
-      // Shadow 9.3+ требует Gradle 9; контекст Forge собирается под Gradle 8
-      if (requested.id.id == 'com.gradleup.shadow' && gradle.gradleVersion.startsWith('8.')) {
-        useVersion('8.3.11')
-      }
-    }
-  }
 }
 
 rootProject.name = 'dynmap-common'

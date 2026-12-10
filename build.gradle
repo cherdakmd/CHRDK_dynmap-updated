@@ -1,10 +1,22 @@
-plugins {
-    id  "com.gradleup.shadow" version "9.4.2"
-    id  'java'
-    id  'maven-publish'
-    id  'io.papermc.paperweight.userdev' version '2.0.0-beta.21' apply false
+// Shadow 9.3+ требует Gradle 9; контекст Forge собирается под Gradle 8,
+// поэтому версия Shadow выбирается по версии Gradle.
+buildscript {
+  repositories {
+    maven { url "https://plugins.gradle.org/m2/" }
+  }
+  dependencies {
+    classpath("com.gradleup.shadow:shadow-gradle-plugin:" +
+        (gradle.gradleVersion.startsWith('8.') ? '8.3.11' : '9.4.2'))
+  }
 }
 
+plugins {
+  id  'java'
+  id  'maven-publish'
+  id  'io.papermc.paperweight.userdev' version '2.0.0-beta.21' apply false
+}
+
+apply plugin: 'com.gradleup.shadow'
 apply plugin: 'eclipse'
 
 eclipse {
