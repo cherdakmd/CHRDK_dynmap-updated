@@ -114,7 +114,7 @@ jobs:
               :forge-1.14.4:build :forge-1.15.2:build :forge-1.16.5:build \
               :forge-1.17.1:build :forge-1.18.2:build :forge-1.19.3:build \
               :forge-1.20.6:build :forge-1.21.6:build :forge-1.21.10:build \
-              :forge-1.21.11:build \
+              :forge-1.21.11:build --stacktrace \
               2>&1 | tee -a /tmp/forge.log; then
               exit 0
             fi
@@ -164,7 +164,7 @@ jobs:
           for f in /tmp/main-build.log /tmp/forge.log /tmp/forge-legacy.log /tmp/target-ls.txt; do
             [ -s "$f" ] || continue
             NAME="build-diag: $(basename "$f")"
-            tail -n 60 "$f" | jq -Rs --arg name "$NAME" --arg sha "$GITHUB_SHA" \
+            tail -n 250 "$f" | jq -Rs --arg name "$NAME" --arg sha "$GITHUB_SHA" \
               '{name: $name, head_sha: $sha, status: "completed", conclusion: "failure", output: {title: $name, summary: .}}' \
               > /tmp/checkrun.json
             gh api "repos/$GITHUB_REPOSITORY/check-runs" --input /tmp/checkrun.json > /dev/null 2>&1 || true
