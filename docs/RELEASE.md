@@ -48,6 +48,12 @@ cd oldbuilds && ./gradlew build     # Forge 1.12.2 (JDK 8)
 git tag chrdk-dynmap-<версия> && git push origin chrdk-dynmap-<версия>
 ```
 
+Обязательный комплект — Spigot/Paper/Purpur и Fabric (12 артефактов);
+шаги Forge дополняющие: при их отказе релиз публикуется собранными
+артефактами, диагностика попадает в прогон (сводка и check-run
+`forge-build-diag`), а Forge-JAR допоставляются в тот же релиз командой
+`gh release upload chrdk-dynmap-<версия> target/*.jar SHA256SUMS.txt --clobber`.
+
 Проверочный прогон без публикации (workflow_dispatch, dry-run):
 
 ```bash
