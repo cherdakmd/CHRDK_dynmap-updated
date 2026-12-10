@@ -1,0 +1,112 @@
+# Релиз CHRDK Dynmap: сборка всех платформ и публикация GitHub Release.
+# Порядок запуска — docs/RELEASE.md. Суффиксы dry_run/prerelease позволяют
+# сначала собрать и проверить комплект, а потом опубликовать.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Версия релиза — точное значение plugin_version из gradle.properties'
+        required: true
+        default: '3.9.0-chrdk'
+      prerelease:
+        description: 'Публиковать как prerelease (кандидат выпуска)'
+        type: boolean
+        default: true
+      dry_run:
+        description: 'Только собрать и проверить комплект, ничего не публиковать'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Сверить версию с gradle.properties
+        run: |
+          PV=$(sed -n 's/^plugin_version=//p' gradle.properties)
+          if [ "$PV" != "$VERSION" ]; then
+            echo "::error::plugin_version=$PV не совпадает с заявленной версией $VERSION"
+            exit 1
+          fi
+
+      - name: JDK 25 — Spigot/Paper/Purpur, хелперы, Fabric
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Сборка основных платформ
+        run: ./gradlew build
+
+      - name: JDK 21 + Gradle 8 — Forge 1.14.4–1.21.11
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14'
+
+      - name: Сборка Forge
+        run: |
+          gradle \
+            :forge-1.14.4:build :forge-1.15.2:build :forge-1.16.5:build \
+            :forge-1.17.1:build :forge-1.18.2:build :forge-1.19.3:build \
+            :forge-1.20.6:build :forge-1.21.6:build :forge-1.21.10:build \
+            :forge-1.21.11:build
+
+      - name: JDK 8 — Forge 1.12.2 (oldbuilds)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Сборка Forge 1.12.2
+        working-directory: oldbuilds
+        run: ./gradlew build
+
+      - name: Проверить артефакты и собрать контрольные суммы
+        run: |
+          ls -la target
+          SPIGOT="target/chrdk-dynmap-$VERSION-spigot.jar"
+          if [ ! -f "$SPIGOT" ]; then
+            echo "::error::нет ожидаемого артефакта $SPIGOT"
+            exit 1
+          fi
+          unzip -p "$SPIGOT" plugin.yml > /tmp/plugin.yml
+          grep -q '^name: dynmap' /tmp/plugin.yml
+          grep -q 'cherdakmd' /tmp/plugin.yml
+          grep -q "version: \"$VERSION" /tmp/plugin.yml
+          find target -name 'chrdk-dynmap-*.jar' | sort | xargs sha256sum > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Опубликовать GitHub Release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          FILES=$(find target -name 'chrdk-dynmap-*' | sort)
+          TAG="chrdk-dynmap-$VERSION"
+          FLAGS=""
+          if [ "${{ inputs.prerelease }}" = "true" ]; then FLAGS="--prerelease"; fi
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            # Релиз уже создан (например, исходный предрелиз) — приложить артефакты
+            gh release upload "$TAG" $FILES SHA256SUMS.txt --clobber
+          else
+            gh release create "$TAG" $FILES SHA256SUMS.txt \
+              --target "$GITHUB_SHA" \
+              --title "CHRDK Dynmap $VERSION" \
+              --notes-file "docs/releases/$VERSION.md" \
+              $FLAGS
+          fi

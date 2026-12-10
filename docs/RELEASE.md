@@ -37,11 +37,24 @@ cd oldbuilds && ./gradlew build     # Forge 1.12.2 (JDK 8)
 
 ## 3. Опубликовать
 
-1. Создать тег `chrdk-dynmap-<версия>` и GitHub Release с JAR и суммами.
-2. В заметке релиза сослаться на `docs/releases/<версия>.md`; кандидат
-   выпуска публикуется как prerelease с суффиксом `-rc.N`.
-3. Проверить установку на staging-сервере Purpur 26.3: чистый старт без
-   ошибок, рендер тайлов, открытие веб-карты в браузере.
+Основной путь — релизный воркфлоу `Release` (`.github/workflows/release.yml`):
+он сверяет версию с `gradle.properties`, собирает все платформы, проверяет
+`plugin.yml` внутри JAR, считает SHA-256 и создаёт GitHub Release с JAR и
+суммами (или прикладывает их к уже существующему релизу):
+
+```bash
+# сначала dry-run: собрать и проверить комплект без публикации
+gh workflow run release.yml --ref v3.0 -f version=3.9.0-chrdk -f dry_run=true
+
+# затем выпуск (кандидат — с prerelease, стабильный — без него)
+gh workflow run release.yml --ref v3.0 -f version=3.9.0-chrdk -f prerelease=false
+```
+
+Вручную (если Actions недоступны): создать тег `chrdk-dynmap-<версия>` и
+GitHub Release с JAR и суммами, в заметке сославшись на
+`docs/releases/<версия>.md`; кандидат выпуска публикуется как prerelease с
+суффиксом `-rc.N`. Проверить установку на staging-сервере Purpur 26.3:
+чистый старт без ошибок, рендер тайлов, открытие веб-карты в браузере.
 
 ## 4. Сверка с апстримом
 
