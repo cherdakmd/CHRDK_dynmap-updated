@@ -79,13 +79,16 @@ jobs:
         id: main_build
         run: |
           set -o pipefail
-          for attempt in 1 2 3; do
+          # Maven Central иногда отвечает 429 (Too Many Requests) — растущий бэкофф
+          PAUSE=30
+          for attempt in 1 2 3 4 5; do
             echo "== попытка $attempt ==" | tee -a /tmp/main-build.log
             if ./gradlew build 2>&1 | tee -a /tmp/main-build.log; then
               exit 0
             fi
-            echo "== попытка $attempt не удалась ==" | tee -a /tmp/main-build.log
-            sleep 20
+            echo "== попытка $attempt не удалась, пауза ${PAUSE}с ==" | tee -a /tmp/main-build.log
+            sleep $PAUSE
+            PAUSE=$((PAUSE * 2))
           done
           exit 1
 
@@ -104,7 +107,8 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          for attempt in 1 2; do
+          PAUSE=30
+          for attempt in 1 2 3; do
             echo "== попытка $attempt ==" | tee -a /tmp/forge.log
             if gradle \
               :forge-1.14.4:build :forge-1.15.2:build :forge-1.16.5:build \
@@ -114,8 +118,9 @@ jobs:
               2>&1 | tee -a /tmp/forge.log; then
               exit 0
             fi
-            echo "== попытка $attempt не удалась ==" | tee -a /tmp/forge.log
-            sleep 20
+            echo "== попытка $attempt не удалась, пауза ${PAUSE}с ==" | tee -a /tmp/forge.log
+            sleep $PAUSE
+            PAUSE=$((PAUSE * 2))
           done
           exit 1
 
