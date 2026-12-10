@@ -11,6 +11,14 @@ apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'com.gradleup.shadow'
 apply plugin: 'eclipse'
 
+// FG6 резолвит инструменты трансформов (accesstransformers и др.) из
+// репозиториев проекта — без них артефакт _mapped_..._at_ не генерируется.
+repositories {
+    maven { url = 'https://maven.minecraftforge.net' }
+    maven { url = 'https://files.minecraftforge.net/maven' }
+    mavenCentral()
+}
+
 eclipse {
     project {
         name = "Dynmap(Forge-1.20.6)"
