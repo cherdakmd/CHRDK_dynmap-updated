@@ -217,8 +217,11 @@ jobs:
           FLAGS=""
           if [ "$PRERELEASE" = "true" ]; then FLAGS="--prerelease"; fi
           if gh release view "$TAG" > /dev/null 2>&1; then
-            # Релиз уже создан (например, исходный предрелиз) — приложить артефакты
+            # Релиз уже создан (например, исходный предрелиз) — приложить артефакты.
+            # Удаление и повторный push тега превращают релиз в черновик (draft) —
+            # обязательно возвращаем публикацию.
             gh release upload "$TAG" $FILES SHA256SUMS.txt --clobber
+            gh release edit "$TAG" --draft=false --latest
           else
             gh release create "$TAG" $FILES SHA256SUMS.txt \
               --title "CHRDK Dynmap $VERSION" \
